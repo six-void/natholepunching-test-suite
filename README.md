@@ -12,6 +12,11 @@ result/bin/run-nixos-vm
 ```
 
 # ssh into it
+
 ```
 ssh -oUserKnownHostsFile=/dev/null -oStrictHostKeyChecking=no admin@localhost -p 2221
 ```
+
+# References
+
+* <https://gist.github.com/FlakM/0535b8aa7efec56906c5ab5e32580adf>
