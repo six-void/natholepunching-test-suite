@@ -17,12 +17,12 @@
 
       # WAN: user-mode NAT (default qemu net, becomes eth0/ens3)
       # LAN: isolated internal network (becomes eth1/ens4)
-      qemu.networkingOptions = [
-        "-netdev user,id=wan,net=10.0.2.0/24,host=10.0.2.2,dns=10.0.2.3"
-        "-device virtio-net-pci,netdev=wan"
-        "-netdev socket,id=lan,listen=:4321"   # or use 'mcast' for multi-VM
-        "-device virtio-net-pci,netdev=lan"
-      ];
+      # qemu.networkingOptions = [
+      #   "-netdev user,id=wan,net=10.0.2.0/24,host=10.0.2.2,dns=10.0.2.3"
+      #   "-device virtio-net-pci,netdev=wan"
+      #   "-netdev socket,id=lan,listen=:4321"   # or use 'mcast' for multi-VM
+      #   "-device virtio-net-pci,netdev=lan"
+      # ];
     };
   };
 
