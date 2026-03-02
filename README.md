@@ -1,7 +1,8 @@
 # run locally
 
 ```
-nix build .#nixosConfigurations.test.config.system.build.vm
+nix build .#nixosConfigurations.router1.config.system.build.vm
+nix build //this also works
 ```
 
 # create vm
