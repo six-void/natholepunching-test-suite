@@ -15,7 +15,7 @@
       cores = 3;
       graphics = false;
       qemu.networkingOptions = lib.mkForce [
-        "-netdev user,id=wan,net=10.0.2.0/24,host=10.0.2.2,dns=10.0.2.3"
+        "-netdev bridge,id=wan,br=virbr0"
         "-device virtio-net-pci,netdev=wan"
         "-netdev socket,id=lan,listen=:${toString lanPort}"
         "-device virtio-net-pci,netdev=lan"
