@@ -8,17 +8,10 @@
 
       makeRouter = { hostName, lanPort }: lib.nixosSystem {
         inherit system;
+        specialArgs = { inherit lanPort; };
         modules = [
           ./configuration.nix
-          {
-            networking.hostName = hostName;
-            virtualisation.vmVariant.virtualisation.qemu.networkingOptions = lib.mkForce [
-              "-netdev user,id=wan,net=10.0.2.0/24,host=10.0.2.2,dns=10.0.2.3"
-              "-device virtio-net-pci,netdev=wan"
-              "-netdev socket,id=lan,listen=:${toString lanPort}"
-              "-device virtio-net-pci,netdev=lan"
-            ];
-          }
+          { networking.hostName = hostName; }
         ];
       };
     in
