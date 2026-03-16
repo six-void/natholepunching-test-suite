@@ -4,15 +4,30 @@
   outputs = { self, nixpkgs, ... }:
     let
       system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; };
-      lib = nixpkgs.lib;
+      pkgs   = import nixpkgs { inherit system; };
+      lib    = nixpkgs.lib;
 
-      backbonePort = 5000;
+      # Ports for the two router↔host backbone sockets
+      hostPort1 = 5001;
+      hostPort2 = 5002;
 
-      makeRouter = { hostName, lanPort }:
+      # Ports for the router↔client sockets
+      lanPort1  = 6001;
+      lanPort2  = 6002;
+
+      makeHost = lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit hostPort1 hostPort2; };
+        modules = [
+          ./host.nix
+          { networking.hostName = "host"; }
+        ];
+      };
+
+      makeRouter = { hostName, lanPort, hostPort }:
         lib.nixosSystem {
           inherit system;
-          specialArgs = { inherit lanPort backbonePort; };
+          specialArgs = { inherit lanPort hostPort; };
           modules = [
             ./router.nix
             { networking.hostName = hostName; }
@@ -29,31 +44,23 @@
           ];
         };
 
-      makeRelay =
-        lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit backbonePort; };
-          modules = [
-            ./relay.nix
-            { networking.hostName = "relay"; }
-          ];
-        };
-
     in {
-      nixosConfigurations.router1 = makeRouter { hostName = "router1"; lanPort = 6001; };
-      nixosConfigurations.router2 = makeRouter { hostName = "router2"; lanPort = 6002; };
-      nixosConfigurations.client1 = makeClient { hostName = "client1"; routerLanPort = 6001; };
-      nixosConfigurations.client2 = makeClient { hostName = "client2"; routerLanPort = 6002; };
-      nixosConfigurations.relay = makeRelay;
+      nixosConfigurations = {
+        host    = makeHost;
+        router1 = makeRouter { hostName = "router1"; lanPort = lanPort1; hostPort = hostPort1; };
+        router2 = makeRouter { hostName = "router2"; lanPort = lanPort2; hostPort = hostPort2; };
+        client1 = makeClient { hostName = "client1"; routerLanPort = lanPort1; };
+        client2 = makeClient { hostName = "client2"; routerLanPort = lanPort2; };
+      };
 
       packages.x86_64-linux.default = pkgs.symlinkJoin {
-        name = "all-vms";
+        name  = "all-vms";
         paths = [
+          self.nixosConfigurations.host.config.system.build.vm
           self.nixosConfigurations.router1.config.system.build.vm
           self.nixosConfigurations.router2.config.system.build.vm
           self.nixosConfigurations.client1.config.system.build.vm
           self.nixosConfigurations.client2.config.system.build.vm
-          self.nixosConfigurations.relay.config.system.build.vm
         ];
       };
     };
